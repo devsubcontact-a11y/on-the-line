@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>On The Line (OTL) — Voice-First Companion Switchboard</title>
+  <meta
+    name="description"
+    content="On The Line (OTL) is a Twilio ConversationRelay + SMS companion switchboard with five customizable natural voice personas, mid-call voice switching, stealth SMS escape calls, Body Double focus company, and post-call family check-in updates."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318181b'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='11' font-weight='700' fill='%23fcfbf8'%3EOTL%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">OTL</span>
+        <span class="brand-name">On The Line</span>
+        <span class="brand-edition">White Pages Directory</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#directory">Directory</a>
+        <a href="#sms-tools">Voice + SMS</a>
+        <a href="#console">Switchboard</a>
+        <a href="#call-studio">Call &amp; Schedule</a>
+        <a href="#memory">Memory</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="copy-phone-btn" class="phone-chip" type="button" title="Copy Twilio hotline number">
+          <span id="twilio-dot" class="status-dot"></span>
+          <span id="header-phone">Loading line…</span>
+        </button>
+        <a href="#call-studio" class="btn btn-accent btn-sm">Call My Phone</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-shell">
+    <!-- Hero + Matte Monochrome Handset Switchboard -->
+    <section class="sheet">
+      <div class="sheet-top-bar">
+        <span>White Pages Edition · Lines 01–05</span>
+        <span>Twilio ConversationRelay · ElevenLabs v4 · Deepgram Nova-3</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title">Always someone <em>on the line.</em></h1>
+          <p class="hero-copy">
+            One real phone number connecting you to five lifelike voice companions — a steady voice when you're overwhelmed,
+            a discreet escape call triggered by a silent text, late-night company, a warm daily check-in for an older loved one,
+            or a quiet Body Double while you get things done.
+          </p>
+          <div class="hero-actions">
+            <a href="#call-studio" class="btn btn-accent">Ring My Phone Now</a>
+            <a href="#sms-tools" class="btn btn-outline">Stealth "EXIT" Text</a>
+            <button id="hero-create-btn" class="btn btn-outline" type="button">+ Create Custom Voice</button>
+          </div>
+
+          <div class="hero-meta-strip">
+            <div class="meta-item">
+              <span>Twilio Line</span>
+              <strong id="metric-twilio">Checking…</strong>
+            </div>
+            <div class="meta-item">
+              <span>AI Brain</span>
+              <strong id="metric-llm">Checking…</strong>
+            </div>
+            <div class="meta-item">
+              <span>Active Calls</span>
+              <strong id="metric-active-calls">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <aside class="handset-panel" aria-label="Live Handset Switchboard">
+          <div class="handset-bar">
+            <span>OTL Switchboard</span>
+            <span id="handset-clock">--:--</span>
+          </div>
+
+          <div class="handset-screen">
+            <div class="screen-top">
+              <span id="handset-line-code">LINE 01 · READY</span>
+              <span class="screen-live-tag">ELEVENLABS V4</span>
+            </div>
+            <div id="handset-name" class="screen-name">Maya — Steady Voice</div>
+            <div id="handset-meta" class="screen-sub">American · Patient · ElevenLabs v4</div>
+            <p id="handset-quote" class="screen-quote">
+              "Hey... take a breath. You don't have to explain everything at once, I'm right here."
+            </p>
+          </div>
+
+          <div>
+            <div class="keypad-label">Press 1–5 to switch voice mid-call</div>
+            <div id="hero-dtmf-pad" class="dtmf-pad"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- White Pages Companion Directory -->
+    <section id="directory" class="sheet">
+      <div class="section-head">
+        <div>
+          <p class="kicker">01 · White Pages Listings</p>
+          <h2>Companion Directory</h2>
+          <p class="section-sub">
+            Every listing uses a natural ElevenLabs v4 voice, tailored turn-taking patience, and persistent Caller-ID memory. Customize any voice or add your own.
+          </p>
+        </div>
+
+        <div class="directory-controls">
+          <input
+            id="directory-search"
+            class="search-input"
+            type="search"
+            placeholder="Search name, line 01–05, or mood…"
+            aria-label="Search companion directory"
+          />
+          <button id="open-custom-modal-btn" class="btn btn-primary" type="button">+ Add Listing</button>
+        </div>
+      </div>
+
+      <div id="personas-grid" class="directory-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Twilio Voice + SMS Superpowers -->
+    <section id="sms-tools" class="two-col">
+      <!-- 1. Stealth SMS-Triggered Escape Call -->
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>Twilio SMS → Outbound Voice</span>
+          <span class="card-tag">Silent Reply</span>
+        </div>
+        <h3>Stealth Escape Code</h3>
+        <p class="lead-copy">
+          Stuck on a bad date or uncomfortable situation? Quietly text your code word to the Twilio hotline. The server returns an empty response so your phone never buzzes — then rings you with an urgent rescue call.
+        </p>
+
+        <form id="stealth-settings-form" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="stealth-code-input">Secret Code Word</label>
+              <input id="stealth-code-input" type="text" value="exit" maxlength="32" required />
+            </div>
+            <div class="field">
+              <label for="stealth-delay-select">Ring Delay</label>
+              <select id="stealth-delay-select">
+                <option value="5">5 seconds</option>
+                <option value="10" selected>10 seconds (Default)</option>
+                <option value="20">20 seconds</option>
+                <option value="30">30 seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="submit" class="btn btn-outline btn-sm">Save Code Word</button>
+            <button id="test-stealth-btn" type="button" class="btn btn-primary btn-sm">Test Stealth Text</button>
+          </div>
+          <div id="stealth-banner" class="status-banner" role="status"></div>
+        </form>
+      </div>
+
+      <!-- 2. Nana's Post-Call Family Summary -->
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>Voice Call → Caregiver SMS</span>
+          <span>Privacy-First</span>
+        </div>
+        <h3>Post-Call Family Update</h3>
+        <p class="lead-copy">
+          After a senior check-in call ends, On The Line sends a warm 2-line mood update to family via Twilio SMS — never a full transcript.
+        </p>
+
+        <div class="sms-callout">
+          <div class="sms-callout-label">Latest Family SMS</div>
+          <p id="latest-family-sms">
+            "Nana chatted with Arthur for 5 mins today — sounded cheerful and was laughing about bingo! No concerns."
+          </p>
+        </div>
+
+        <form id="caregiver-form" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="caregiver-phone-input">Caregiver Mobile (E.164)</label>
+              <input id="caregiver-phone-input" type="tel" placeholder="+61400123456" />
+            </div>
+            <div class="field">
+              <label for="caregiver-name-input">Caregiver Name</label>
+              <input id="caregiver-name-input" type="text" placeholder="e.g., Sarah (Daughter)" />
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="submit" class="btn btn-accent btn-sm">Save Caregiver SMS</button>
+            <span id="caregiver-saved-label" class="dir-voice"></span>
+          </div>
+        </form>
+
+        <div id="family-summaries-list" class="summary-history"></div>
+      </div>
+    </section>
+
+    <!-- Live Switchboard Console & WebSocket Simulator -->
+    <section id="console" class="sheet">
+      <div class="section-head">
+        <div>
+          <p class="kicker">02 · Real-Time ConversationRelay Monitor</p>
+          <h2>Live Switchboard Console</h2>
+          <p class="section-sub">
+            Watch live Twilio calls stream in real time, switch voices mid-call, or test the real WebSocket voice engine in your browser.
+          </p>
+        </div>
+        <div class="directory-controls">
+          <button id="sim-toggle-btn" class="btn btn-primary" type="button">Start Browser Text Preview</button>
+          <button id="sim-voice-toggle-btn" class="btn btn-outline btn-sm" type="button" aria-pressed="false" title="Real Twilio phone calls use ElevenLabs v4 human voices; this toggle only turns on basic laptop speech">Laptop Draft Speech: Off</button>
+        </div>
+      </div>
+
+      <div class="console-shell">
+        <div class="console-bar">
+          <div class="console-title-group">
+            <span id="console-live-dot" class="live-indicator"></span>
+            <h3 id="console-status-title" class="console-heading">Waiting for a live call or browser session</h3>
+          </div>
+          <div id="console-call-meta" class="console-meta">Real calls use ElevenLabs v4 human voices · Ready</div>
+        </div>
+
+        <div class="console-body">
+          <div class="console-transcript-pane">
+            <div id="transcript-feed" class="transcript-feed">
+              <div class="transcript-empty">
+                Dial the Twilio hotline to hear real <strong>ElevenLabs v4</strong> human voices, or click
+                <strong>Start Browser Text Preview</strong> to test prompts, barge-in interruptions, Body Double, and live DTMF voice switching.
+              </div>
+            </div>
+
+            <form id="sim-form" class="sim-composer">
+              <input
+                id="sim-input"
+                class="sim-input"
+                type="text"
+                placeholder="Type or speak into the active simulated call…"
+                disabled
+                autocomplete="off"
+              />
+              <button id="sim-mic-btn" class="btn btn-dark btn-sm" type="button" disabled title="Speak using your microphone">Mic</button>
+              <button id="sim-interrupt-btn" class="btn btn-dark btn-sm" type="button" disabled title="Simulate caller barge-in interruption">Interrupt</button>
+              <button id="sim-send-btn" class="btn btn-accent btn-sm" type="submit" disabled>Send</button>
+            </form>
+          </div>
+
+          <aside class="console-side">
+            <div>
+              <p class="side-title">Live DTMF Switchboard (1–5)</p>
+              <div id="dtmf-pad" class="dtmf-pad"></div>
+            </div>
+
+            <div>
+              <p class="side-title">Call Telemetry</p>
+              <div class="telemetry-grid">
+                <div class="telemetry-box">
+                  <span>First-Token</span>
+                  <strong id="stat-latency">—</strong>
+                </div>
+                <div class="telemetry-box">
+                  <span>Interrupts</span>
+                  <strong id="stat-interrupts">0</strong>
+                </div>
+                <div class="telemetry-box">
+                  <span>Switches</span>
+                  <strong id="stat-switches">0</strong>
+                </div>
+                <div class="telemetry-box">
+                  <span>Safety</span>
+                  <strong id="stat-safety">Active</strong>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="side-title">Quick Test Prompts</p>
+              <div class="quick-cues">
+                <button class="btn btn-dark btn-sm quick-prompt-btn" type="button" data-persona="escape" data-prompt="OMG are you okay? Where are you, I'll come grab you right now!">Escape Cue</button>
+                <button class="btn btn-dark btn-sm quick-prompt-btn" type="button" data-persona="confidant" data-prompt="They just walked out on our date. Why does everyone always leave?">Heartbreak</button>
+                <button class="btn btn-dark btn-sm quick-prompt-btn" type="button" data-persona="nana" data-prompt="Oh Arthur, I won at bingo today and had such a laugh!">Nana Chat</button>
+                <button class="btn btn-dark btn-sm quick-prompt-btn" type="button" data-persona="bodydouble" data-prompt="I've been staring at this pile of laundry for three days and can't start.">Body Double</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bidirectional Outbound Call & Daily Ring Studio -->
+    <section id="call-studio" class="two-col">
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>03 · No-Login Judge &amp; Outbound Trigger</span>
+          <span class="card-tag">Live Telephony</span>
+        </div>
+        <h3>Ring a real phone</h3>
+        <p class="lead-copy">Place an immediate call, arm a 10-second Escape Call, or schedule a recurring Daily Check-In for Nana.</p>
+
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" type="button" data-mode="instant">Call Now</button>
+          <button class="mode-tab" type="button" data-mode="escape">10s Escape Call</button>
+          <button class="mode-tab" type="button" data-mode="schedule">Schedule Daily Ring</button>
+        </div>
+
+        <form id="outbound-form" class="form-grid">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="out-phone">Phone Number (E.164, e.g. +14155551234)</label>
+              <input id="out-phone" name="to" type="tel" placeholder="+14155551234" required />
+            </div>
+            <div class="field">
+              <label for="out-persona">Who Should Call?</label>
+              <select id="out-persona" name="personaId"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="out-name">Recipient Name (Optional)</label>
+              <input id="out-name" name="recipientName" type="text" placeholder="e.g., Margaret (Nana)" />
+            </div>
+            <div id="schedule-time-wrap" class="field" style="display: none;">
+              <label for="out-time">Call Date &amp; Time</label>
+              <input id="out-time" name="scheduledFor" type="datetime-local" />
+            </div>
+          </div>
+
+          <div id="schedule-recur-wrap" class="form-row-2" style="display: none;">
+            <div class="field">
+              <label for="out-recurrence">How Often?</label>
+              <select id="out-recurrence" name="recurrence">
+                <option value="daily">Every day at this time (Nana's Daily Ring)</option>
+                <option value="once">Just once</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="out-caregiver">Family Summary SMS Number (Optional)</label>
+              <input id="out-caregiver" name="caregiverPhone" type="tel" placeholder="+61400123456" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="out-context">Context Note (Optional)</label>
+            <input id="out-context" name="contextNote" type="text" placeholder="e.g., Loves gardening and bingo; or 'Locked out two blocks away'" />
+          </div>
+
+          <div>
+            <button id="outbound-submit-btn" type="submit" class="btn btn-accent">Place Outbound Call Now</button>
+          </div>
+          <div id="outbound-banner" class="status-banner" role="status"></div>
+        </form>
+      </div>
+
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>Scheduled Queue</span>
+          <span>Escape &amp; Daily Ring</span>
+        </div>
+        <h3>Upcoming Calls</h3>
+        <p class="lead-copy">Delayed Escape Calls (including Stealth SMS triggers) and recurring daily check-ins appear here.</p>
+        <div id="schedules-list" class="list-stack">
+          <p class="empty-note">No scheduled calls yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Caller-ID Memory & Recent Calls -->
+    <section id="memory" class="two-col">
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>04 · Cross-Call Persistence</span>
+          <span>Hashed Caller ID</span>
+        </div>
+        <h3>Caller Memories</h3>
+        <p class="lead-copy">Remembered across calls without accounts — callers can clear their memory anytime.</p>
+        <div id="callers-list" class="list-stack">
+          <p class="empty-note">No caller memories recorded yet.</p>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="card-kicker-row">
+          <span>Call Log</span>
+          <span>Telemetry</span>
+        </div>
+        <h3>Recent Calls</h3>
+        <p class="lead-copy">Live call telemetry including first-token latency, interruptions, and voice switches.</p>
+        <div id="recent-calls-list" class="list-stack">
+          <p class="empty-note">No calls logged yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Body Double Focus Timer -->
+  <div id="focus-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="focus-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="kicker">Line 05 · Body Double</p>
+          <h3 id="focus-modal-title">Focus Session</h3>
+        </div>
+        <button id="close-focus-modal-btn" class="btn btn-outline btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <p class="lead-copy" style="margin-bottom: 0;">
+          Name one small task. Riley greets you warmly, then stays quietly on the line (with 45-second silent focus intervals) while you work — zero pressure.
+        </p>
+
+        <div class="field">
+          <label for="focus-task-input">What are you starting? (Optional)</label>
+          <input id="focus-task-input" type="text" placeholder="e.g., Fold 5 shirts or open that document" />
+        </div>
+
+        <div class="pill-group" id="focus-dur-group">
+          <button type="button" class="choice-pill" data-min="5">5 min</button>
+          <button type="button" class="choice-pill active" data-min="10">10 min</button>
+          <button type="button" class="choice-pill" data-min="15">15 min</button>
+          <button type="button" class="choice-pill" data-min="25">25 min</button>
+          <button type="button" class="choice-pill" data-min="45">45 min</button>
+        </div>
+
+        <div class="focus-clock">
+          <div id="focus-state-label" class="focus-clock-label">READY · RILEY ON THE LINE</div>
+          <div id="focus-time-display" class="focus-clock-time">10:00</div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="focus-start-btn" type="button" class="btn btn-accent" style="flex: 1;">Start Quiet Session</button>
+          <button id="focus-reset-btn" type="button" class="btn btn-outline">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 3-Step Voice Customizer -->
+  <div id="custom-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="custom-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="kicker">3-Step Voice Studio</p>
+          <h3 id="custom-modal-title">Customize Voice</h3>
+        </div>
+        <button id="close-custom-modal-btn" class="btn btn-outline btn-sm" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="custom-persona-form" class="form-grid">
+        <input id="cp-edit-id" type="hidden" value="" />
+
+        <div class="builder-step">
+          <div class="step-label">Step 1 · Name &amp; Role</div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cp-name">Companion Name</label>
+              <input id="cp-name" type="text" placeholder="e.g., Riley, Nana Rose, Coach Sam" required />
+            </div>
+            <div class="field">
+              <label for="cp-role">Role</label>
+              <input id="cp-role" type="text" placeholder="e.g., Body Double, Late-Night Mate" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="builder-step">
+          <div class="step-label">Step 2 · Voice, Gender &amp; Accent (18 ElevenLabs v4 Voices)</div>
+          <div class="field">
+            <label>Voice Gender</label>
+            <div id="cp-gender-pills" class="pill-group">
+              <button type="button" class="choice-pill active" data-gender="any">Any</button>
+              <button type="button" class="choice-pill" data-gender="female">Female</button>
+              <button type="button" class="choice-pill" data-gender="male">Male</button>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cp-accent">Accent / Language</label>
+              <select id="cp-accent">
+                <option value="any">All Accents &amp; Languages</option>
+                <option value="Australian">Australian English</option>
+                <option value="American">American English</option>
+                <option value="British">British English</option>
+                <option value="Spanish">Spanish (Español)</option>
+                <option value="French">French (Français)</option>
+                <option value="German">German (Deutsch)</option>
+                <option value="Italian">Italian (Italiano)</option>
+                <option value="Indian">Indian English / Hindi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cp-voice">ElevenLabs v4 Voice</label>
+              <select id="cp-voice"></select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="cp-expressiveness">Voice Feel</label>
+              <select id="cp-expressiveness">
+                <option value="expressive">Warm &amp; Expressive (Most Human)</option>
+                <option value="balanced">Natural &amp; Balanced</option>
+                <option value="calm">Extra Calm &amp; Soothing</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cp-pace">Listening Patience</label>
+              <select id="cp-pace">
+                <option value="patient">Extra Patient (Never Rushes)</option>
+                <option value="balanced">Normal Conversation</option>
+                <option value="fast">Quick &amp; Snappy</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="builder-step">
+          <div class="step-label">Step 3 · Personality &amp; Greeting</div>
+          <div class="chip-row">
+            <button type="button" class="idea-chip" data-chip="Use warm Australian phrasing and stay relaxed.">+ Aussie warmth</button>
+            <button type="button" class="idea-chip" data-chip="Celebrate small wins and never make me feel guilty.">+ Gentle focus</button>
+            <button type="button" class="idea-chip" data-chip="Tell light, cozy stories and laugh easily.">+ Cozy storyteller</button>
+            <button type="button" class="idea-chip" data-chip="Keep replies brief — 1 to 2 natural sentences.">+ Short &amp; snappy</button>
+          </div>
+
+          <div class="field">
+            <label for="cp-instructions">Custom Instructions</label>
+            <textarea id="cp-instructions" placeholder="Tell them how to talk to you, what to remember, or any quirks you love…"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="cp-greeting">Opening Greeting (Optional)</label>
+            <input id="cp-greeting" type="text" placeholder="e.g., Hey! Glad you rang — what's going on today?" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cp-reset-btn" type="button" class="btn btn-danger-outline btn-sm" style="display: none;">Reset to Default</button>
+          <div style="display: flex; gap: 8px; margin-left: auto;">
+            <button id="cp-cancel-btn" type="button" class="btn btn-outline btn-sm">Cancel</button>
+            <button id="cp-save-btn" type="submit" class="btn btn-primary btn-sm">Save Companion</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span><strong>On The Line (OTL)</strong> · Open Source (MIT) · Built for the Twilio Voice AI Hackathon</span>
+    <span>Responsible AI: Crisis safety helpline guardrails active · Always honest if asked whether AI</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
