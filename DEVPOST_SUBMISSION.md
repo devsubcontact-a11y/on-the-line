@@ -70,6 +70,6 @@ Most AI tools make you open an app, log in, and stare at a chat box. When you ac
 
 ## How Judges Can Test It
 1. **Call directly:** Dial our live Twilio number: `+<YOUR_TWILIO_NUMBER>` (press `1`–`5` on your keypad anytime to switch companions mid-call!).
-2. **No-login Outbound Call:** Open our live web portal at `https://<YOUR_RENDER_URL>`, enter your phone number in **Call My Phone**, pick any persona, and hit **Place Outbound Call Now**.
+2. **No-login Outbound Call:** Open our live web portal at https://on-the-line-969f.onrender.com, enter your phone number in **Call My Phone**, pick any persona, and hit **Place Outbound Call Now**.
 3. **Test Stealth SMS Escape:** Text `EXIT` to our Twilio number — no reply text will buzz, and 10 seconds later Sam will ring you.
 4. **Test Nana's Family Summary:** Add your mobile number under **Post-Call Family Update**, take a quick call with Arthur (Line 04), hang up, and watch the 2-line warm summary arrive by SMS.

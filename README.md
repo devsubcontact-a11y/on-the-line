@@ -4,6 +4,8 @@
 
 **Always someone on the line.**
 
+**Live Portal:** https://on-the-line-969f.onrender.com
+
 **On The Line (OTL)** is an open-source, voice-first companion switchboard built for the **Twilio Voice AI Hackathon** (**Track 2: The Voice-First NPC**). One real Twilio phone number connects callers to five natural, customizable AI voice companions — with mid-call voice switching, stealth SMS-triggered escape calls, quiet ADHD body doubling, cross-call Caller-ID memory, and privacy-first post-call family SMS updates.
 
 ---
@@ -79,7 +81,7 @@ flowchart LR
 
 ### 1. Install & Run
 ```bash
-git clone https://github.com/<your-username>/on-the-line.git
+git clone https://github.com/devsubcontact-a11y/on-the-line.git
 cd on-the-line
 npm install
 cp .env.example .env
