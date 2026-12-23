@@ -58,6 +58,7 @@ const els = {
   outContext: document.getElementById('out-context'),
   outSubmitBtn: document.getElementById('outbound-submit-btn'),
   outBanner: document.getElementById('outbound-banner'),
+  recipientRow: document.getElementById('recipient-row'),
   schedTimeWrap: document.getElementById('schedule-time-wrap'),
   schedRecurWrap: document.getElementById('schedule-recur-wrap'),
   schedulesList: document.getElementById('schedules-list'),
@@ -381,10 +382,13 @@ function renderPersonas() {
     return;
   }
 
+  const hasActiveCall = Boolean(state.liveCallSid || (state.simWs && state.simWs.readyState === WebSocket.OPEN));
+
   els.personasGrid.innerHTML = filtered
     .map((p) => {
       const lineNum = p.dtmf ? String(p.dtmf).padStart(2, '0') : 'CU';
       const isSelected = p.id === state.livePersonaId;
+      const isOnTheLine = isSelected && hasActiveCall;
       return `
         <article class="directory-row ${isSelected ? 'is-active' : ''}">
           <div class="directory-left">
@@ -400,8 +404,8 @@ function renderPersonas() {
           </div>
 
           <div class="directory-actions">
-            <button type="button" class="btn ${isSelected ? 'btn-accent' : 'btn-primary'} btn-sm dial-persona-btn" data-id="${esc(p.id)}">
-              ${isSelected ? 'On The Line' : `Dial ${esc(lineNum)}`}
+            <button type="button" class="btn ${isOnTheLine ? 'btn-accent' : 'btn-primary'} btn-sm dial-persona-btn" data-id="${esc(p.id)}">
+              ${isOnTheLine ? 'On The Line' : `Dial ${esc(lineNum)}`}
             </button>
             <button type="button" class="btn btn-outline btn-sm customize-persona-btn" data-id="${esc(p.id)}">
               Customize
@@ -461,7 +465,7 @@ function renderDtmfPads() {
 function renderOutboundSelect() {
   const prev = els.outPersona.value;
   els.outPersona.innerHTML = state.personas
-    .map((p) => `<option value="${esc(p.id)}">${p.dtmf ? `Line 0${esc(p.dtmf)} — ` : ''}${esc(p.name)} (${esc(p.role)})</option>`)
+    .map((p) => `<option value="${esc(p.id)}">${p.dtmf ? `0${esc(p.dtmf)} · ` : ''}${esc(p.name)} — ${esc(p.role)}</option>`)
     .join('');
   if (prev && state.personas.some((p) => p.id === prev)) {
     els.outPersona.value = prev;
@@ -502,6 +506,7 @@ async function handlePersonaSelect(personaId, dtmfDigit = null) {
   renderDtmfPads();
 
   if (state.simWs && state.simWs.readyState === WebSocket.OPEN && dtmfDigit) {
+    els.consoleStatusTitle.textContent = `Browser Preview · ${p.name} (${p.role})`;
     state.simWs.send(JSON.stringify({ type: 'dtmf', digit: String(dtmfDigit) }));
     showToast(`Switched live simulator to ${p.name}`);
     return;
@@ -509,6 +514,11 @@ async function handlePersonaSelect(personaId, dtmfDigit = null) {
 
   const activeSid = state.liveCallSid || state.simCallSid;
   if (activeSid) {
+    if (state.simWs && state.simWs.readyState === WebSocket.OPEN) {
+      els.consoleStatusTitle.textContent = `Browser Preview · ${p.name} (${p.role})`;
+    } else if (state.liveCallSid) {
+      els.consoleStatusTitle.textContent = `LIVE PHONE CALL · ${p.name} (${p.role})`;
+    }
     await fetch(`/api/calls/${encodeURIComponent(activeSid)}/switch-persona`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -591,6 +601,7 @@ function setStudioMode(mode) {
     t.classList.toggle('active', t.dataset.mode === mode);
   });
 
+  els.recipientRow?.classList.toggle('single-col', mode !== 'schedule');
   els.schedTimeWrap.style.display = mode === 'schedule' ? 'grid' : 'none';
   els.schedRecurWrap.style.display = mode === 'schedule' ? 'grid' : 'none';
 
@@ -698,6 +709,7 @@ function startSimulator() {
     els.consoleStatusTitle.textContent = `Browser Preview · ${persona.name} (${persona.role})`;
     els.consoleCallMeta.textContent = `WebSocket /ws/relay live · Press 1–5 to switch voice`;
     updateHandsetDisplay(persona);
+    renderPersonas();
 
     ws.send(
       JSON.stringify({
@@ -761,7 +773,9 @@ function startSimulator() {
     activeAssistantBubble = null;
     setSimControls(false);
     els.consoleStatusTitle.textContent = 'Preview ended · Ready for next call';
+    els.consoleCallMeta.textContent = 'Real calls use ElevenLabs v4 human voices · Ready';
     updateHandsetDisplay(getPersona(state.livePersonaId));
+    renderPersonas();
     setTimeout(() => {
       loadCallers();
       loadRecentCalls();
@@ -1090,6 +1104,13 @@ function connectEvents() {
     const data = JSON.parse(ev.data);
     state.stats.switches += 1;
     state.livePersonaId = data.persona?.id || state.livePersonaId;
+    if (data.persona) {
+      if (state.simWs && state.simWs.readyState === WebSocket.OPEN) {
+        els.consoleStatusTitle.textContent = `Browser Preview · ${data.persona.name} (${data.persona.role})`;
+      } else if (state.liveCallSid) {
+        els.consoleStatusTitle.textContent = `LIVE PHONE CALL · ${data.persona.name} (${data.persona.role})`;
+      }
+    }
     updateStatsUI();
     updateHandsetDisplay(data.persona);
     renderPersonas();
@@ -1123,6 +1144,8 @@ function connectEvents() {
       state.liveCallSid = null;
       els.consoleLiveDot.classList.remove('active');
       els.consoleStatusTitle.textContent = 'Call ended · Ready';
+      els.consoleCallMeta.textContent = 'Real calls use ElevenLabs v4 human voices · Ready';
+      renderPersonas();
     }
     loadHealth();
     loadCallers();

@@ -325,7 +325,7 @@
         <form id="outbound-form" class="form-grid">
           <div class="form-row-2">
             <div class="field">
-              <label for="out-phone">Phone Number (E.164, e.g. +14155551234)</label>
+              <label for="out-phone">Phone Number (E.164)</label>
               <input id="out-phone" name="to" type="tel" placeholder="+14155551234" required />
             </div>
             <div class="field">
@@ -334,7 +334,7 @@
             </div>
           </div>
 
-          <div class="form-row-2">
+          <div id="recipient-row" class="form-row-2 single-col">
             <div class="field">
               <label for="out-name">Recipient Name (Optional)</label>
               <input id="out-name" name="recipientName" type="text" placeholder="e.g., Margaret (Nana)" />
